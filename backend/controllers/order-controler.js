@@ -2,7 +2,8 @@ import orderModel from "../models/order-model.js";
 import userModel from "../models/user-model.js";
 import Stripe from "stripe"
 
-const stripe = new Stripe('REDACTED')
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
 //place order for frontend
 const placeOrder = async (req, res) => {
@@ -39,6 +40,10 @@ const placeOrder = async (req, res) => {
             },
             quantity: 1
         })
+
+        if (!stripe) {
+            return res.json({ success: false, message: "Payment service is not configured" });
+        }
 
         const session = await stripe.checkout.sessions.create({
             line_items: line_items,
